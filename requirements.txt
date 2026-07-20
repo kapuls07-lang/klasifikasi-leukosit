@@ -1,0 +1,13 @@
+# HOSTING (ringan) - dipakai bersama model_leukosit.tflite
+#
+# PENTING: butuh Python 3.11.
+# tflite-runtime hanya tersedia sampai Python 3.11, sedangkan Render
+# memakai Python 3.14 secara bawaan. Berkas .python-version sudah
+# mengunci versinya ke 3.11 - jangan dihapus.
+flask==3.0.0
+flask-cors==4.0.0
+numpy==1.26.4
+Pillow==10.2.0
+reportlab==4.1.0
+gunicorn==21.2.0
+tflite-runtime==2.14.0

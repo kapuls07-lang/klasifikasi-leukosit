@@ -1,0 +1,250 @@
+/* =========================================================
+   Sistem Klasifikasi Leukosit — tema "Preparat Hematologi"
+   Palet dari pewarnaan darah nyata: ungu inti sel + pink eosin
+   ========================================================= */
+:root{
+  --ink:#0B1220;
+  --ink-2:#141d31;
+  --stain:#7C3AED;      /* ungu inti sel */
+  --stain-2:#a855f7;
+  --eosin:#EC4899;      /* pink eosin */
+  --cyan:#06B6D4;
+  --surface:#ffffff;
+  --surface-2:#f5f6fb;
+  --border:#e7e9f2;
+  --text:#0f172a;
+  --muted:#64748b;
+  --ok:#10b981;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+  --shadow:0 20px 45px -20px rgba(20,29,49,.35);
+  --radius:20px;
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{color:var(--text);background:var(--surface-2);-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.display{font-family:'Space Grotesk','Inter',sans-serif}
+a{color:inherit}
+
+/* ============ LATAR MIKROSKOP (login) ============ */
+.scope-bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #1b2745 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 120%, #2a1a45 0%, transparent 55%),
+    linear-gradient(160deg,#0b1220 0%,#0e1730 100%);
+}
+.cell{position:absolute;border-radius:50%;filter:blur(1px);opacity:.55;
+  animation:drift 18s ease-in-out infinite}
+.cell::after{content:"";position:absolute;inset:22%;border-radius:50%;
+  background:rgba(124,58,237,.55)}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(30px,-25px) scale(1.08)}
+}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;
+  background-image:radial-gradient(circle,#fff 1px,transparent 1px);
+  background-size:22px 22px}
+
+/* ============ LOGIN ============ */
+.login-wrap{position:relative;z-index:2;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{
+  width:100%;max-width:410px;background:rgba(255,255,255,.97);
+  border-radius:26px;padding:38px 34px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);
+  border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);
+  animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand img{width:46px;height:46px;object-fit:contain}
+.brand .lens{width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 30%,var(--stain-2),var(--stain) 55%,#3b1d70);
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 18px -6px var(--stain);
+  position:relative}
+.brand .lens::after{content:"";position:absolute;inset:34%;border-radius:50%;
+  background:var(--eosin);opacity:.85}
+.brand h1{font-size:19px;margin:0;line-height:1.15}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--stain);font-weight:700}
+.login-sub{color:var(--muted);font-size:13.5px;margin:14px 0 24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:7px;color:#334155}
+.input{width:100%;min-height:46px;padding:13px 14px;border:1.5px solid var(--border);border-radius:13px;
+  font-size:14.5px;font-family:inherit;background:#fbfbfe;transition:.18s}
+.input:focus{outline:none;border-color:var(--stain);background:#fff;
+  box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+.btn{width:100%;border:none;cursor:pointer;font-weight:700;font-size:15px;
+  min-height:50px;padding:14px;border-radius:13px;color:#fff;font-family:inherit;
+  background:linear-gradient(120deg,var(--stain),var(--eosin));
+  box-shadow:0 14px 28px -12px var(--stain);transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn:active{transform:translateY(0)}
+.alert{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+  padding:11px 13px;border-radius:11px;font-size:13px;margin-bottom:18px}
+.hint{margin-top:20px;font-size:12px;color:var(--muted);text-align:center;
+  border-top:1px dashed var(--border);padding-top:16px}
+.hint code{background:var(--surface-2);padding:2px 7px;border-radius:6px;
+  font-family:'JetBrains Mono',monospace;color:var(--stain);font-size:11.5px}
+
+/* ============ APP SHELL ============ */
+.topbar{position:sticky;top:0;z-index:40;background:var(--ink);color:#fff;
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 22px;
+  box-shadow:0 6px 20px -12px rgba(0,0,0,.6)}
+.topbar .lens{width:38px;height:38px}
+.topbar .title{font-size:16.5px;font-weight:700;line-height:1.15;min-width:0;
+  overflow:hidden;text-overflow:ellipsis}
+.topbar .title span{display:block;font-size:11px;font-weight:500;color:#94a3b8}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;
+  background:rgba(255,255,255,.08);padding:7px 13px;border-radius:999px;color:#cbd5e1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+.dot.off{background:var(--danger)}
+.logout{color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:600;
+  padding:11px 16px;border-radius:10px;background:rgba(255,255,255,.06);
+  display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+.logout:hover{background:rgba(255,255,255,.14);color:#fff}
+.topaccent{height:3px;background:linear-gradient(90deg,var(--stain),var(--eosin) 50%,var(--cyan))}
+
+.container{max-width:1120px;margin:0 auto;padding:30px 24px 60px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:9px}
+.card .tag{font-size:11px;color:var(--muted);margin:0 0 18px}
+.chip{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--stain),var(--eosin));color:#fff;
+  font-size:13px;font-weight:700}
+.chip.cyan{background:linear-gradient(135deg,var(--cyan),#0ea5e9)}
+
+/* Form pasien */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field-sm label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px}
+select.input{appearance:none;background-image:
+  linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+  linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+/* Uploader / lensa mikroskop */
+.scope{position:relative;width:100%;aspect-ratio:1/1;max-width:330px;margin:0 auto;
+  border-radius:50%;background:#0b1220;overflow:hidden;cursor:pointer;
+  box-shadow:0 0 0 10px #10182b,0 0 0 12px #263149,var(--shadow);
+  display:grid;place-items:center}
+.scope::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 60px 20px rgba(0,0,0,.65);}   /* vignette lensa */
+.scope img{width:100%;height:100%;object-fit:cover}
+.scope .ph{color:#7c89a6;text-align:center;font-size:13px;padding:0 26px;z-index:1}
+.scope .ph b{display:block;color:#c7d0e6;font-size:14px;margin-top:8px}
+.scope .ring{position:absolute;inset:14px;border:1px dashed rgba(148,163,184,.35);
+  border-radius:50%;pointer-events:none}
+.scope .cross{position:absolute;width:1px;height:24px;background:rgba(148,163,184,.4)}
+.scope .cross.h{width:24px;height:1px}
+.uploader-actions{display:flex;gap:10px;margin-top:18px}
+.btn-2{flex:1;border:1.5px solid var(--border);background:#fff;color:var(--text);
+  min-height:46px;padding:12px;border-radius:12px;font-weight:600;font-size:13.5px;cursor:pointer;
+  font-family:inherit;transition:.15s}
+.btn-2:hover{border-color:var(--stain);color:var(--stain)}
+.btn-primary{flex:1.4;border:none;cursor:pointer;color:#fff;font-weight:700;font-size:14px;
+  min-height:46px;
+  border-radius:12px;font-family:inherit;
+  background:linear-gradient(120deg,var(--stain),var(--eosin));
+  box-shadow:0 12px 24px -12px var(--stain);transition:.2s}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;filter:none;transform:none}
+
+/* Readout hasil (gaya alat lab) */
+.readout{background:linear-gradient(180deg,#0d1526,#0b1220);border-radius:16px;
+  padding:22px;color:#e2e8f0;min-height:150px;position:relative;overflow:hidden}
+.readout .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#64748b}
+.readout .val{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;
+  margin:6px 0 2px;line-height:1;color:#fff;word-break:break-word}
+.readout .val.ood{color:var(--eosin);font-size:24px}
+.readout .conf{display:inline-block;margin-top:10px;font-size:13px;color:#94a3b8}
+.readout .conf b{color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:16px}
+.readout .empty{color:#475569;font-size:14px;display:flex;align-items:center;gap:10px;height:110px}
+.scan{position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  animation:scan 1.4s linear infinite;opacity:0}
+.readout.loading .scan{opacity:1}
+@keyframes scan{0%{top:0}100%{top:100%}}
+
+.bars{margin-top:20px}
+.bar-row{margin-bottom:14px}
+.bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:#475569}
+.bar-top b{color:var(--text)}
+.bar-track{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;
+  border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:999px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,var(--stain),var(--eosin))}
+.keterangan{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.55;
+  background:var(--surface-2);border-radius:12px;padding:13px 15px;border-left:3px solid var(--stain)}
+
+.report-bar{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#0b1220,#181433);color:#fff;
+  border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow)}
+.report-bar .txt{flex:1;min-width:220px}
+.report-bar h3{margin:0 0 3px;font-size:15px}
+.report-bar p{margin:0;font-size:12.5px;color:#94a3b8}
+.btn-pdf{border:none;cursor:pointer;color:#0b1220;font-weight:700;font-size:14px;
+  min-height:48px;padding:13px 22px;border-radius:12px;font-family:inherit;display:inline-flex;gap:9px;
+  align-items:center;background:linear-gradient(120deg,#22d3ee,#a5f3fc);
+  box-shadow:0 12px 26px -12px var(--cyan);transition:.2s}
+.btn-pdf:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn-pdf:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+
+/* Overlay loading */
+.overlay{display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(11,18,32,.55);backdrop-filter:blur(3px);
+  align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.overlay .box{background:#fff;padding:26px 34px;border-radius:18px;
+  display:flex;align-items:center;gap:16px;font-weight:600;color:var(--text);box-shadow:var(--shadow)}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--surface-2);
+  border-top-color:var(--stain);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .container{padding:20px 16px 48px}
+}
+
+/* ---------- HP ---------- */
+@media (max-width:640px){
+  html,body{overflow-x:hidden}
+  .topbar{padding:12px 14px;row-gap:9px}
+  .topbar .lens{width:32px;height:32px;order:0}
+  .topbar .title{order:1;flex:1;font-size:14.5px}
+  .topbar .title span{font-size:10px}
+  .topbar .spacer{display:none}
+  .logout{order:2;font-size:12.5px;padding:10px 14px}
+  .pill.userpill{order:3;font-size:11.5px;padding:6px 11px}
+  .pill.status{order:4;font-size:11.5px;padding:6px 11px}
+
+  .container{padding:16px 13px 40px}
+  .grid{gap:16px}
+  .card{padding:18px 16px;border-radius:16px}
+  .scope{max-width:min(300px,78vw)}
+  .uploader-actions{flex-direction:column}
+  .btn-2,.btn-primary{width:100%;flex:none;min-height:48px}
+  .readout{padding:18px 16px}
+  .readout .val{font-size:27px}
+  .report-bar{padding:18px 16px;border-radius:16px}
+  .btn-pdf{width:100%;justify-content:center;min-height:50px}
+  .login-card{padding:30px 22px;border-radius:22px}
+  .brand h1{font-size:17.5px}
+}
+
+/* ---------- HP sangat kecil ---------- */
+@media (max-width:360px){
+  .topbar .title{font-size:13.5px}
+  .topbar .title span{display:none}
+  .logout{padding:10px 12px}
+  .scope{max-width:74vw}
+  .readout .val{font-size:23px}
+  .hint code{font-size:10.5px}
+}

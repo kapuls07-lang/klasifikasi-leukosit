@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifikasi Leukosit — Aplikasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="lens"></div>
+    <div class="title">Klasifikasi Leukosit<span>Convolutional Neural Network · Granul / Non-granul</span></div>
+    <div class="spacer"></div>
+    <div class="pill status"><span class="dot" id="statusDot"></span><span id="statusText">Memeriksa server…</span></div>
+    <div class="pill userpill">👤 {{ nama }}</div>
+    <a class="logout" href="{{ url_for('logout') }}">Keluar</a>
+  </header>
+  <div class="topaccent"></div>
+
+  <main class="container">
+    <div class="grid">
+
+      <!-- ============ DATA PASIEN ============ -->
+      <section class="card full" style="grid-column:1/-1">
+        <h2><span class="chip">🧾</span> Data Pasien</h2>
+        <p class="tag">Lengkapi identitas pasien. Data ini akan tercetak pada laporan PDF.</p>
+        <div class="form-grid">
+          <div class="field-sm full"><label>Nama Pasien</label>
+            <input class="input" id="nama_pasien" placeholder="Nama lengkap pasien"></div>
+          <div class="field-sm"><label>No. Rekam Medis</label>
+            <input class="input" id="no_rm" placeholder="mis. RM-00123"></div>
+          <div class="field-sm"><label>Jenis Kelamin</label>
+            <select class="input" id="jenis_kelamin">
+              <option value="">— pilih —</option>
+              <option>Laki-laki</option>
+              <option>Perempuan</option>
+            </select></div>
+          <div class="field-sm"><label>Umur (tahun)</label>
+            <input class="input" id="umur" type="number" min="0" placeholder="mis. 34"></div>
+          <div class="field-sm"><label>Tanggal Pemeriksaan</label>
+            <input class="input" id="tanggal" type="date"></div>
+          <div class="field-sm full"><label>Dokter / Analis Pemeriksa</label>
+            <input class="input" id="pemeriksa" value="{{ nama }}" placeholder="Nama pemeriksa"></div>
+        </div>
+      </section>
+
+      <!-- ============ UPLOAD (LENSA) ============ -->
+      <section class="card">
+        <h2><span class="chip cyan">🔬</span> Citra Spesimen</h2>
+        <p class="tag">Unggah citra sel leukosit dari sediaan apus darah tepi.</p>
+
+        <div class="scope" id="scope" title="Klik untuk memilih gambar">
+          <div class="ring"></div>
+          <div class="cross"></div><div class="cross h"></div>
+          <div class="ph" id="ph">🔬<b>Klik untuk memuat citra</b>JPG / PNG</div>
+          <img id="previewImage" style="display:none" alt="preview">
+        </div>
+        <input type="file" id="imageInput" accept="image/*" hidden>
+
+        <div class="uploader-actions">
+          <button class="btn-2" id="btnChoose" type="button">Pilih Gambar</button>
+          <button class="btn-primary" id="btnAnalyze" type="button" disabled>Analisis Citra</button>
+        </div>
+      </section>
+
+      <!-- ============ HASIL ============ -->
+      <section class="card">
+        <h2><span class="chip">📊</span> Hasil Analisis AI</h2>
+        <p class="tag">Klasifikasi model beserta tingkat keyakinan tiap kelas.</p>
+
+        <div class="readout" id="readout">
+          <div class="scan"></div>
+          <div class="empty" id="readoutEmpty">⏳ Belum ada analisis. Unggah citra lalu tekan “Analisis Citra”.</div>
+          <div id="readoutResult" style="display:none">
+            <div class="lbl">Klasifikasi</div>
+            <div class="val" id="resClass">—</div>
+            <div class="conf" id="resConf"></div>
+          </div>
+        </div>
+
+        <div class="bars" id="bars" style="display:none"></div>
+        <div class="keterangan" id="keterangan" style="display:none"></div>
+      </section>
+
+      <!-- ============ LAPORAN PDF ============ -->
+      <div class="report-bar">
+        <div class="txt">
+          <h3>📄 Terbitkan Laporan PDF</h3>
+          <p>Gabungkan data pasien, citra spesimen, dan hasil analisis menjadi satu laporan resmi.</p>
+        </div>
+        <button class="btn-pdf" id="btnPdf" disabled>⬇️ Unduh Laporan PDF</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Loading -->
+  <div class="overlay" id="overlay">
+    <div class="box"><div class="spinner"></div><span id="overlayText">Menganalisis citra…</span></div>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let lastResult = null;   // simpan hasil prediksi terakhir
+
+  // tanggal default = hari ini
+  $('tanggal').valueAsDate = new Date();
+
+  // ---- status server ----
+  (async () => {
+    try{
+      const r = await fetch('/status'); const d = await r.json();
+      if(d.model_loaded){ $('statusDot').className='dot on'; $('statusText').textContent='Model siap'; }
+      else { $('statusDot').className='dot off'; $('statusText').textContent='Model belum dimuat'; }
+    }catch(e){ $('statusDot').className='dot off'; $('statusText').textContent='Server tidak terhubung'; }
+  })();
+
+  // ---- pilih & preview gambar ----
+  $('btnChoose').onclick = () => $('imageInput').click();
+  $('scope').onclick = () => $('imageInput').click();
+  $('imageInput').addEventListener('change', function(){
+    const f = this.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = e => {
+      $('previewImage').src = e.target.result;
+      $('previewImage').style.display='block';
+      $('ph').style.display='none';
+      $('btnAnalyze').disabled = false;
+    };
+    rd.readAsDataURL(f);
+    // reset hasil lama
+    lastResult = null; $('btnPdf').disabled = true;
+  });
+
+  // ---- analisis ----
+  $('btnAnalyze').onclick = async () => {
+    const f = $('imageInput').files[0];
+    if(!f){ alert('Pilih gambar terlebih dahulu.'); return; }
+    $('overlay').classList.add('show'); $('overlayText').textContent='Menganalisis citra…';
+    $('readout').classList.add('loading');
+    try{
+      const fd = new FormData(); fd.append('file', f);
+      const res = await fetch('/predict', {method:'POST', body:fd});
+      const d = await res.json();
+      if(d.error){ alert('Error: ' + d.error); return; }
+      lastResult = d;
+      renderResult(d);
+      $('btnPdf').disabled = false;
+    }catch(e){ alert('Gagal menghubungi server. Pastikan aplikasi berjalan.'); }
+    finally{ $('overlay').classList.remove('show'); $('readout').classList.remove('loading'); }
+  };
+
+  function renderResult(d){
+    $('readoutEmpty').style.display='none';
+    $('readoutResult').style.display='block';
+    const cls = (d.predicted_class||'—');
+    const el = $('resClass');
+    el.textContent = cls.toUpperCase();
+    el.className = 'val' + (d.is_ood ? ' ood':'');
+    $('resConf').innerHTML = d.is_ood
+      ? 'Citra di luar distribusi data latih'
+      : 'Keyakinan model: <b>'+ (d.percentage||'-') +'</b>';
+
+    // bars
+    const bars = $('bars');
+    if(d.all_predictions && d.all_predictions.length){
+      bars.style.display='block'; bars.innerHTML='';
+      d.all_predictions.forEach(p=>{
+        const pct=(p.probability*100).toFixed(1);
+        bars.insertAdjacentHTML('beforeend',
+          `<div class="bar-row">
+             <div class="bar-top"><b>${p.class}</b><span>${pct}%</span></div>
+             <div class="bar-track"><div class="bar-fill" style="width:0"></div></div>
+           </div>`);
+      });
+      // animasikan
+      requestAnimationFrame(()=>{
+        [...bars.querySelectorAll('.bar-fill')].forEach((f,i)=>{
+          f.style.width = (d.all_predictions[i].probability*100).toFixed(1)+'%';
+        });
+      });
+    } else { bars.style.display='none'; }
+
+    if(d.keterangan){ $('keterangan').style.display='block'; $('keterangan').textContent=d.keterangan; }
+    else $('keterangan').style.display='none';
+  }
+
+  // ---- ekspor PDF ----
+  $('btnPdf').onclick = async () => {
+    if(!$('nama_pasien').value.trim()){
+      alert('Isi minimal Nama Pasien sebelum menerbitkan laporan.');
+      $('nama_pasien').focus(); return;
+    }
+    $('overlay').classList.add('show'); $('overlayText').textContent='Menyusun laporan PDF…';
+    try{
+      const fd = new FormData();
+      fd.append('file', $('imageInput').files[0]);
+      ['nama_pasien','no_rm','jenis_kelamin','umur','tanggal','pemeriksa'].forEach(id=>{
+        let v = $(id).value;
+        if(id==='tanggal' && v){ const [y,m,dd]=v.split('-'); v=`${dd}-${m}-${y}`; }
+        fd.append(id, v);
+      });
+      if(lastResult){
+        fd.append('predicted_class', lastResult.predicted_class||'');
+        fd.append('percentage', lastResult.percentage||'-');
+        fd.append('keterangan', lastResult.keterangan||'');
+        fd.append('is_ood', lastResult.is_ood ? 'true':'false');
+        (lastResult.all_predictions||[]).forEach(p=>{
+          fd.append('pred_class', p.class);
+          fd.append('pred_prob', p.probability);
+        });
+      }
+      const res = await fetch('/report', {method:'POST', body:fd});
+      if(!res.ok){ const e=await res.json(); alert('Error: '+(e.error||'gagal')); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url; a.download='Laporan_'+($('nama_pasien').value.trim().replace(/\s+/g,'_')||'pasien')+'.pdf';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }catch(e){ alert('Gagal membuat PDF.'); }
+    finally{ $('overlay').classList.remove('show'); }
+  };
+</script>
+</body>
+</html>

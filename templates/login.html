@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk — Klasifikasi Leukosit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <div class="scope-bg" id="scopeBg"></div>
+  <div class="grain"></div>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="lens"></div>
+        <div>
+          <div class="eyebrow">Hematologi · CNN</div>
+          <h1 class="display">Klasifikasi Leukosit</h1>
+        </div>
+      </div>
+      <p class="login-sub">Masuk untuk menganalisis citra sel darah putih dan menerbitkan laporan pemeriksaan.</p>
+
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="field">
+          <label for="username">Nama Pengguna</label>
+          <input class="input" type="text" id="username" name="username" placeholder="mis. analis" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input class="input" type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="btn" type="submit">Masuk ke Aplikasi</button>
+      </form>
+
+      <div class="hint">
+        Akun demo &nbsp;·&nbsp; <code>admin</code> / <code>admin123</code> &nbsp;atau&nbsp; <code>analis</code> / <code>analis123</code>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // sebar "sel" mengambang di latar seperti preparat di bawah mikroskop
+  (function(){
+    const bg = document.getElementById('scopeBg');
+    const tint = ['rgba(124,58,237,.5)','rgba(236,72,153,.42)','rgba(6,182,212,.35)'];
+    for(let i=0;i<14;i++){
+      const c=document.createElement('div');
+      c.className='cell';
+      const s=40+Math.random()*90;
+      c.style.width=c.style.height=s+'px';
+      c.style.left=Math.random()*100+'%';
+      c.style.top=Math.random()*100+'%';
+      c.style.background=tint[i%tint.length];
+      c.style.animationDuration=(12+Math.random()*14)+'s';
+      c.style.animationDelay=(-Math.random()*10)+'s';
+      bg.appendChild(c);
+    }
+  })();
+</script>
+</body>
+</html>

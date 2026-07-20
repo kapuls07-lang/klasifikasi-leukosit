@@ -1,0 +1,21 @@
+SATU LANGKAH SEBELUM UNGGAH
+============================
+
+Folder ini BELUM berisi model, karena harus dikonversi dulu di komputer Anda.
+
+1. Buka folder project lengkap (yang ada dataset & model_leukosit.h5)
+2. Jalankan:  python konversi_tflite.py
+3. Tunggu sampai muncul "HASIL: LULUS"
+4. Salin berkas baru model_leukosit.tflite ke folder INI
+5. Baru unggah
+
+
+PILIH PANDUAN SESUAI HOSTING
+=============================
+
+PANDUAN_PYTHONANYWHERE.md  <- tanpa GitHub, tidak pernah tidur (disarankan)
+PANDUAN_RENDER.md          <- perlu GitHub, server Singapura
+PANDUAN_HOSTING.md         <- perbandingan & opsi Rumahweb
+
+Kalau memakai PythonAnywhere, berkas .python-version, Procfile,
+dan render.yaml boleh diabaikan (tidak perlu diunggah).
